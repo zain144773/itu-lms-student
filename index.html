@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ITU Student LMS (Draft)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h2>ITU LMS — Student View</h2>
+    <button id="logoutBtn" class="hidden">Logout</button>
+  </header>
+
+  <main class="container">
+    <section id="authBox" class="card">
+      <h3>Student Login / Register</h3>
+      <input id="emailInput" type="email" placeholder="Email" />
+      <input id="passInput" type="password" placeholder="Password (6+ chars)" />
+      <div class="row">
+        <button id="loginBtn">Login</button>
+        <button id="registerBtn">Register</button>
+      </div>
+      <p id="authMsg" class="msg"></p>
+    </section>
+
+    <section id="appBox" class="hidden">
+      <div class="card row between">
+        <div>
+          <strong id="userLabel"></strong>
+          <p id="statsLabel" class="muted"></p>
+        </div>
+        <button id="seedBtn">Load Sample ITU Data</button>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Courses</h3>
+          <ul id="courseList" class="list"></ul>
+        </div>
+
+        <div class="card">
+          <h3>Course Details & Assignments</h3>
+          <div id="courseDetail"><p class="muted">Select a course.</p></div>
+          <ul id="assignmentList" class="list"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
