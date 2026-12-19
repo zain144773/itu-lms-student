@@ -7,12 +7,13 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE_AUTH_DOMAIN",
-  projectId: "PASTE_PROJECT_ID",
-  storageBucket: "PASTE_STORAGE_BUCKET",
-  messagingSenderId: "PASTE_SENDER_ID",
-  appId: "PASTE_APP_ID"
+  apiKey: "AIzaSyDt9vgG1BMPo58AUdi2slpyvhYPHW2pGqI",
+  authDomain: "itu-lms-student.firebaseapp.com",
+  projectId: "itu-lms-student",
+  storageBucket: "itu-lms-student.firebasestorage.app",
+  messagingSenderId: "16210596028",
+  appId: "1:16210596028:web:c34b8c92480f811a3dc0b9",
+  measurementId: "G-LHQ1X4GE3E"
 };
 
 const app = initializeApp(firebaseConfig);
