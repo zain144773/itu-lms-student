@@ -1,53 +1,154 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ITU Student LMS (Draft)</title>
-  <link rel="stylesheet" href="style.css" />
+  <title>ITU LMS — Secure Student Portal</title>
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
+  <!-- Top Bar (Sign In / Sign Out & Theme Toggle always outside dashboard drawer) -->
   <header class="topbar">
-    <h2>ITU LMS — Student View</h2>
-    <button id="logoutBtn" class="hidden">Logout</button>
+    <div class="brand">
+      <span class="brand-badge">ITU</span>
+      <div>
+        <h1>LMS Student Portal</h1>
+        <p id="roleBadge" class="muted">Locked</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="themeToggleBtn" type="button" class="btn btn-ghost" aria-label="Toggle theme">
+        Dark Mode
+      </button>
+      <div id="authHeaderControls" class="auth-inline">
+        <span id="userEmailLabel" class="user-email hidden"></span>
+        <button id="signOutBtn" type="button" class="btn btn-danger hidden">Sign Out</button>
+      </div>
+    </div>
   </header>
 
-  <main class="container">
-    <section id="authBox" class="card">
-      <h3>Student Login / Register</h3>
-      <input id="emailInput" type="email" placeholder="Email" />
-      <input id="passInput" type="password" placeholder="Password (6+ chars)" />
-      <div class="row">
-        <button id="loginBtn">Login</button>
-        <button id="registerBtn">Register</button>
-      </div>
-      <p id="authMsg" class="msg"></p>
-    </section>
+  <!-- Gate Screen (Shown ONLY when logged out) -->
+  <main id="authGate" class="auth-gate">
+    <section class="auth-card">
+      <h2>Student Sign In</h2>
+      <p class="muted">Password enter kiye baghair courses, attendance aur assignments load nahi honge.</p>
 
-    <section id="appBox" class="hidden">
-      <div class="card row between">
-        <div>
-          <strong id="userLabel"></strong>
-          <p id="statsLabel" class="muted"></p>
-        </div>
-        <button id="seedBtn">Load Sample ITU Data</button>
-      </div>
+      <form id="authForm" autocomplete="on">
+        <label for="emailInput">ITU / Student Email</label>
+        <input id="emailInput" type="email" required placeholder="bsai26021@itu.edu.pk" />
 
-      <div class="grid">
-        <div class="card">
-          <h3>Courses</h3>
-          <ul id="courseList" class="list"></ul>
+        <label for="passwordInput">Password</label>
+        <div class="password-row">
+          <input id="passwordInput" type="password" required minlength="6" placeholder="••••••••" />
+          <button id="togglePasswordBtn" type="button" class="btn btn-ghost btn-sm">Show</button>
         </div>
 
-        <div class="card">
-          <h3>Course Details & Assignments</h3>
-          <div id="courseDetail"><p class="muted">Select a course.</p></div>
-          <ul id="assignmentList" class="list"></ul>
+        <div class="auth-buttons">
+          <button id="loginBtn" type="submit" class="btn btn-primary">Sign In</button>
+          <button id="registerBtn" type="button" class="btn btn-secondary">Register</button>
         </div>
-      </div>
+      </form>
+
+      <p id="authError" class="error-text" role="alert"></p>
     </section>
   </main>
 
-  <script type="module" src="app.js"></script>
+  <!-- Protected Dashboard (Rendered/Shown ONLY after authenticated session) -->
+  <main id="dashboardView" class="dashboard hidden" aria-hidden="true">
+    <section class="stats-grid">
+      <article class="card stat-card">
+        <span class="muted">Assignments Completed</span>
+        <strong id="completedCount">0 / 0</strong>
+      </article>
+      <article class="card stat-card">
+        <span class="muted">Overall Attendance</span>
+        <strong id="overallAttendance">0%</strong>
+      </article>
+      <article class="card stat-card">
+        <span class="muted">Course Standing</span>
+        <strong id="standingStatus">—</strong>
+      </article>
+    </section>
+
+    <div class="portal-grid">
+      <!-- Courses Column -->
+      <section class="card">
+        <div class="card-head">
+          <h2>Courses</h2>
+          <button id="seedDemoBtn" type="button" class="btn btn-ghost btn-sm hidden">Seed Courses (Teacher)</button>
+        </div>
+        <div id="coursesList" class="course-list"></div>
+      </section>
+
+      <!-- Details, Assignments & Teacher-Controlled Attendance -->
+      <section class="card details-panel">
+        <div id="courseHeader">
+          <h2>Select a Course</h2>
+          <p class="muted">Course details, attendance policy, aur assignments yahan aayenge.</p>
+        </div>
+
+        <!-- Attendance Policy & Status -->
+        <div id="attendanceBox" class="attendance-box hidden">
+          <div class="attendance-top">
+            <div>
+              <h3>Attendance (Teacher-Controlled)</h3>
+              <p id="attendanceRuleText" class="muted"></p>
+            </div>
+            <span id="attendanceBadge" class="badge">—</span>
+          </div>
+
+          <div class="progress-track">
+            <div id="attendanceBar" class="progress-fill" style="width: 0%;"></div>
+          </div>
+
+          <div id="attendanceMetrics" class="metrics-row"></div>
+          <p id="dropWarning" class="warning-banner hidden"></p>
+
+          <!-- Only visible/allowed for verified teacher/admin claims/doc -->
+          <form id="teacherAttendanceForm" class="teacher-form hidden">
+            <h4>Mark Attendance (Instructor Only)</h4>
+            <div class="teacher-row">
+              <input id="targetStudentUid" type="text" placeholder="Student UID" required />
+              <select id="attendanceStatusSelect">
+                <option value="present">Present</option>
+                <option value="absent">Absent (Leave)</option>
+              </select>
+              <button type="submit" class="btn btn-primary btn-sm">Record</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Assignments -->
+        <div id="assignmentsSection" class="section-block hidden">
+          <div class="section-head">
+            <h3>Assignments</h3>
+            <div class="filters">
+              <button type="button" class="chip active" data-filter="all">All</button>
+              <button type="button" class="chip" data-filter="pending">Pending</button>
+              <button type="button" class="chip" data-filter="done">Completed</button>
+            </div>
+          </div>
+          <div id="assignmentsList" class="assignments-list"></div>
+        </div>
+
+        <!-- Announcements & Schedule -->
+        <div class="portal-subgrid">
+          <section class="subcard">
+            <h3>Announcements</h3>
+            <ul id="announcementsList" class="clean-list"></ul>
+          </section>
+          <section class="subcard">
+            <h3>Class Schedule</h3>
+            <ul id="scheduleList" class="clean-list"></ul>
+          </section>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script type="module" src="./app.js"></script>
 </body>
 </html>
