@@ -410,7 +410,10 @@ seedDemoBtn.addEventListener("click", async () => {
   const sampleCourses = [
     { id: "cs110", code: "CS110", title: "Programming Fundamentals", credits: 4, instructor: "ITU Faculty", schedule: "Mon/Wed 09:00" },
     { id: "cs150", code: "CS150", title: "Applications of ICT & AI", credits: 3, instructor: "Sarfraz Raza", schedule: "Tue/Thu 11:00" },
-    { id: "eth101", code: "ETH101", title: "Ethics in AI & IT", credits: 2, instructor: "ITU Faculty", schedule: "Fri 10:00" }
+    { id: "mt101", code: "MT101", title: "Calculus & Analytical Geometry", credits: 3, instructor: "ITU Faculty", schedule: "Mon/Wed 11:00" },
+    { id: "eth101", code: "ETH101", title: "Ethics in AI & IT", credits: 2, instructor: "ITU Faculty", schedule: "Fri 10:00" },
+    { id: "eng101", code: "ENG101", title: "English Composition", credits: 3, instructor: "ITU Faculty", schedule: "Tue/Thu 09:00" },
+    { id: "cs110l", code: "CS110L", title: "Programming Fundamentals Lab", credits: 1, instructor: "ITU Faculty", schedule: "Fri 14:00" }
   ];
   for (const c of sampleCourses) {
     await setDoc(doc(db, "courses", c.id), c, { merge: true });
